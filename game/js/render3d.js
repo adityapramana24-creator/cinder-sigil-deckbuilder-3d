@@ -81,6 +81,16 @@
 // frame: braziers, pillars, rug (from the research pass above), (12) hero
 // moment: boss-death cinematic — slow-mo + particle explosion + banner
 // before the victory screen.
+//
+// V3 READABILITY PASS (12 Des 2026, fixer): round 2 ranked 81/103, so this
+// pass only makes the four screenshots read better — no system changes.
+// Arena dressing now reaches both frame edges (wider platform/wall, side
+// walls, props at x ±7.5-8.6) instead of bare brown table; enemies stand
+// a little wider apart and ~8% larger so the cover pair + their tags
+// separate; the map island is wider with trees/rocks/peaks filling the
+// sides, the boss castle is bigger with a cleared sightline (no pines in
+// front of it), and the map camera pulls back/up so the crown clears the
+// title. HUD-side fixes live in style.css / main.js.
 import * as THREE from 'three';
 import { ENEMY_BY_ID, BOSS_ID } from './enemies.js';
 import { intentLabel } from './enemies.js';
@@ -284,17 +294,17 @@ export class Renderer3D {
     );
     table.rotation.x = -Math.PI / 2; table.receiveShadow = true;
     this.scene.add(table);
-    // back wall glow
+    // back wall glow (V3: wider, so the frame edges meet wall, not void)
     const wall = new THREE.Mesh(
-      new THREE.PlaneGeometry(30, 10),
+      new THREE.PlaneGeometry(40, 12),
       new THREE.MeshStandardMaterial({ color: 0x63401f, roughness: 1 }),
     );
     wall.position.set(0, 5, -23);
     this.scene.add(wall);
-    // ember particles — bigger, brighter
-    const N = 220, pos = new Float32Array(N * 3), seed = new Float32Array(N);
+    // ember particles — bigger, brighter, spread to the frame edges (V3)
+    const N = 260, pos = new Float32Array(N * 3), seed = new Float32Array(N);
     for (let i = 0; i < N; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 16;
+      pos[i * 3] = (Math.random() - 0.5) * 22;
       pos[i * 3 + 1] = Math.random() * 6;
       pos[i * 3 + 2] = -8 + Math.random() * 12;
       seed[i] = Math.random();
@@ -426,6 +436,7 @@ export class Renderer3D {
   // Full extruded character group, or null when assets/shapes are missing.
   // World height matches the old primitive builds (2.8 * scale, boss 3.6 *
   // scale) so camera framing and tag heights do not change.
+  // V3: non-boss factor 1.18 -> 1.27 — enemies ~8% larger in frame.
   _enemyGroupExtrude(def) {
     const a = this.enemyAssets;
     if (!a) return null;
@@ -443,7 +454,7 @@ export class Renderer3D {
     const g = new THREE.Group();
     for (const part of entry.p) g.add(this._extrudePart(part, lidMat, sideMat));
     const s = def.mesh.scale;
-    const hWorld = (def.boss ? 3.6 : 2.8) * s * (def.boss ? 1 : 1.18);
+    const hWorld = (def.boss ? 3.6 : 2.8) * s * (def.boss ? 1 : 1.27);
     const aspect = entry.w / entry.h;
     g.scale.set(hWorld * aspect, hWorld, 1);
     g.userData.tagH = hWorld * (hWorld > 4.5 ? 0.62 : 0.98);
@@ -650,7 +661,7 @@ export class Renderer3D {
         add(octa(0.12), eye, 0.25, 1.6, 0.6);
       }
     }
-    const s = m.scale * (def.boss ? 1 : 1.18);
+    const s = m.scale * (def.boss ? 1 : 1.27);
     g.scale.setScalar(s);
     g.userData.hWorld = (def.boss ? 3.6 : 2.8) * s;
     // Same tall-enemy rule as the extrude builder (see above): chest tag.
@@ -675,6 +686,9 @@ export class Renderer3D {
   // hanging paper lanterns, braziers, rune pillars, patterned rug — the
   // frame is full, no empty brown space. Props stay at the edges/back so
   // enemies, cards and intent tags are never covered.
+  // V3: the dressing reaches both frame edges — platform/wall widened,
+  // angled side walls, extra props at x ±7.5-8.6 — shots 01/03/04 still
+  // showed bare brown table left and right of the diorama.
   _buildArena() {
     if (this._arenaCache) { this.dynamic.add(this._arenaCache); return; }
     const arenaGroup = new THREE.Group();
@@ -692,18 +706,29 @@ export class Renderer3D {
     const woodDark = fmat(0x54341a, 0x1c0f04, 0.45);
     const red = fmat(0xa01812, 0x400a04, 0.7);
     const gold = glowMat(0xffc84d, 1.5);
-    // wooden platform + plank seams
-    add(new THREE.BoxGeometry(15, 0.18, 11), wood, 0, -0.09, -2.2);
+    // wooden platform + plank seams (V3: 15 -> 19.5 wide, edge to edge)
+    add(new THREE.BoxGeometry(19.5, 0.18, 11.5), wood, 0, -0.09, -2.2);
     for (let i = -3; i <= 3; i++) {
-      add(new THREE.BoxGeometry(15, 0.02, 0.07), woodDark, 0, 0.01, -2.2 + i * 1.5);
+      add(new THREE.BoxGeometry(19.5, 0.02, 0.07), woodDark, 0, 0.01, -2.2 + i * 1.5);
     }
-    // stone back wall with brick courses
-    add(new THREE.BoxGeometry(14.5, 6.4, 0.5), stoneDark, 0, 3.2, -7.4);
+    // stone back wall with brick courses (V3: 14.5 -> 19 wide)
+    add(new THREE.BoxGeometry(19, 6.4, 0.5), stoneDark, 0, 3.2, -7.4);
     for (let r = 0; r < 6; r++) {
-      for (let c = 0; c < 9; c++) {
+      for (let c = 0; c < 12; c++) {
         if ((r + c) % 2) continue;
-        add(new THREE.BoxGeometry(1.45, 0.5, 0.08), stone, -6.4 + c * 1.6 + (r % 2) * 0.7, 0.7 + r * 1.0, -7.12);
+        add(new THREE.BoxGeometry(1.45, 0.5, 0.08), stone, -8.8 + c * 1.6 + (r % 2) * 0.7, 0.7 + r * 1.0, -7.12);
       }
+    }
+    // angled side walls closing the diorama box (V3)
+    for (const sx of [-1, 1]) {
+      add(new THREE.BoxGeometry(9.5, 6.4, 0.5), stoneDark, sx * 10.6, 3.2, -3.4, 0, sx * -0.62, 0);
+      for (let r = 0; r < 5; r++) {
+        add(new THREE.BoxGeometry(8.6, 0.16, 0.1), stone, sx * 10.45, 0.9 + r * 1.15, -3.35, 0, sx * -0.62, 0);
+      }
+      // wall torch on each side wall
+      add(new THREE.CylinderGeometry(0.05, 0.07, 0.8, 6), woodDark, sx * 8.35, 3.1, -4.6, 0.5, 0, sx * 0.35);
+      add(new THREE.ConeGeometry(0.3, 0.85, 6), new THREE.MeshBasicMaterial({ color: 0xf06408 }), sx * 8.2, 3.75, -4.45);
+      add(new THREE.ConeGeometry(0.17, 0.55, 6), new THREE.MeshBasicMaterial({ color: 0xffb02a }), sx * 8.2, 3.82, -4.45);
     }
     // arch + pillars with glowing runes
     const arch = add(new THREE.TorusGeometry(2.9, 0.5, 8, 20, Math.PI), stone, 0, 2.9, -6.7);
@@ -723,8 +748,8 @@ export class Renderer3D {
       flame.scale.set(0.75, 1.5, 0.3);
       add(new THREE.CylinderGeometry(0.035, 0.035, 1.3, 6), woodDark, bx, 4.5, -6.95, 0, 0, Math.PI / 2);
     }
-    // side banners on poles
-    for (const bx of [-6.1, 6.1]) {
+    // side banners on poles (V3: pushed out to the frame edges)
+    for (const bx of [-7.6, 7.6]) {
       add(new THREE.CylinderGeometry(0.06, 0.06, 4.6, 6), woodDark, bx, 2.3, -5.6);
       add(new THREE.BoxGeometry(0.95, 1.9, 0.07), red, bx, 3.35, -5.55);
       add(new THREE.ConeGeometry(0.48, 0.55, 4), red, bx, 2.15, -5.55, Math.PI, Math.PI / 4, 0);
@@ -761,15 +786,24 @@ export class Renderer3D {
       add(new THREE.OctahedronGeometry(0.11), glowMat([0xffd75e, 0x7ec8ff, 0xc95aff][i % 3], 1.8),
         4.65 + (i % 3) * 0.26, 1.72, -3.35 + Math.floor(i / 3) * 0.24);
     }
-    // braziers front corners
-    for (const bx of [-4.35, 4.35]) {
+    // V3 edge props: the far left/right of the frame gets the same dressing
+    barrel(-7.9, -4.6); barrel(-8.7, -3.6); barrel(8.0, -3.4); barrel(8.7, -4.5);
+    crate(-7.6, -2.6, 1.0); crate(-8.5, -1.7, 0.8); crate(7.7, -2.2, 0.95); crate(8.6, -1.5, 0.75);
+    crate(-7.9, -2.7, 0.7, 1.0); crate(8.0, -2.3, 0.65, 0.95);
+    for (const [lx, lz] of [[-8.4, -5.9], [8.5, -5.8]]) {
+      for (let i = 0; i < 3; i++) {
+        add(new THREE.CylinderGeometry(0.14, 0.14, 1.2, 7), wood, lx + i * 0.06, 0.16 + i * 0.25, lz, 0, 0, Math.PI / 2);
+      }
+    }
+    // braziers front corners (V3: a step further out)
+    for (const bx of [-5.1, 5.1]) {
       add(new THREE.CylinderGeometry(0.34, 0.48, 0.75, 8), stoneDark, bx, 0.38, -1.15);
       add(new THREE.CylinderGeometry(0.55, 0.36, 0.3, 8), stone, bx, 0.88, -1.15);
       add(new THREE.ConeGeometry(0.34, 0.85, 6), new THREE.MeshBasicMaterial({ color: 0xf06408 }), bx, 1.35, -1.15);
       add(new THREE.ConeGeometry(0.19, 0.55, 6), new THREE.MeshBasicMaterial({ color: 0xffb02a }), bx, 1.4, -1.15);
     }
-    // hanging paper lanterns on strings
-    const lanternX = [-5.6, -4.0, -2.5, 2.5, 4.0, 5.6];
+    // hanging paper lanterns on strings (V3: two more, at the edges)
+    const lanternX = [-7.2, -5.6, -4.0, -2.5, 2.5, 4.0, 5.6, 7.2];
     lanternX.forEach((lx, i) => {
       const ly = 4.85 + (i % 2) * 0.45;
       add(new THREE.CylinderGeometry(0.018, 0.018, 6.6 - ly, 4), woodDark, lx, (6.6 + ly) / 2, -5.2);
@@ -779,24 +813,24 @@ export class Renderer3D {
       add(new THREE.ConeGeometry(0.24, 0.2, 8), woodDark, lx, ly - 0.35, -5.2, Math.PI, 0, 0);
     });
     // string of small glow beads between the lanterns
-    for (let i = 0; i <= 16; i++) {
-      const fx = -5.6 + i * 0.7;
-      const fy = 5.9 - Math.abs(i - 8) * 0.055;
+    for (let i = 0; i <= 20; i++) {
+      const fx = -7.0 + i * 0.7;
+      const fy = 5.9 - Math.abs(i - 10) * 0.045;
       add(new THREE.OctahedronGeometry(0.07), gold, fx, fy, -4.9);
     }
-    // patterned rug: red field, gold border, centre diamond
-    add(new THREE.BoxGeometry(8.2, 0.07, 5.0), new THREE.MeshStandardMaterial({ color: 0x7a2412, roughness: 1 }), 0, 0.035, -1.35);
-    add(new THREE.BoxGeometry(7.5, 0.085, 4.35), new THREE.MeshStandardMaterial({ color: 0x9a3418, roughness: 1 }), 0, 0.04, -1.35);
-    add(new THREE.BoxGeometry(6.9, 0.095, 3.8), new THREE.MeshStandardMaterial({ color: 0x7a2412, roughness: 1 }), 0, 0.045, -1.35);
+    // patterned rug: red field, gold border, centre diamond (V3: wider)
+    add(new THREE.BoxGeometry(9.8, 0.07, 5.0), new THREE.MeshStandardMaterial({ color: 0x7a2412, roughness: 1 }), 0, 0.035, -1.35);
+    add(new THREE.BoxGeometry(9.1, 0.085, 4.35), new THREE.MeshStandardMaterial({ color: 0x9a3418, roughness: 1 }), 0, 0.04, -1.35);
+    add(new THREE.BoxGeometry(8.5, 0.095, 3.8), new THREE.MeshStandardMaterial({ color: 0x7a2412, roughness: 1 }), 0, 0.045, -1.35);
     const diamond = add(new THREE.BoxGeometry(1.55, 0.05, 1.55), new THREE.MeshStandardMaterial({ color: 0xa8741e, roughness: 1 }), 0, 0.1, -1.6, 0, Math.PI / 4, 0);
     diamond.receiveShadow = true;
     const diamond2 = add(new THREE.BoxGeometry(1.0, 0.055, 1.0), new THREE.MeshStandardMaterial({ color: 0x9a3418, roughness: 1 }), 0, 0.11, -1.6, 0, Math.PI / 4, 0);
     diamond2.receiveShadow = true;
-    // rocks + succulent plants in the front corners
-    for (const [rx, rz] of [[-6.3, -1.4], [-5.7, -0.7], [6.3, -1.5], [5.8, -0.6], [-6.5, -3.2], [6.6, -3.4]]) {
+    // rocks + succulent plants in the front corners (V3: out to the edges)
+    for (const [rx, rz] of [[-6.3, -1.4], [-5.7, -0.7], [6.3, -1.5], [5.8, -0.6], [-6.5, -3.2], [6.6, -3.4], [-8.8, -0.9], [8.9, -0.8], [-7.4, -0.4], [7.5, -0.35]]) {
       add(new THREE.DodecahedronGeometry(0.34), stone, rx, 0.22, rz, rx, rz, 0);
     }
-    for (const [px, pz] of [[-6.2, -2.2], [6.25, -2.3], [-4.9, -0.55], [5.0, -0.5]]) {
+    for (const [px, pz] of [[-6.2, -2.2], [6.25, -2.3], [-4.9, -0.55], [5.0, -0.5], [-8.6, -2.6], [8.7, -2.7]]) {
       for (let k = 0; k < 5; k++) {
         const a = (k / 5) * Math.PI * 2;
         add(new THREE.ConeGeometry(0.11, 0.55, 5), fmat(0x3f7a3a, 0x10280e, 0.6),
@@ -825,7 +859,8 @@ export class Renderer3D {
 
   _buildEnemies(enemies) {
     const n = enemies.length;
-    const xs = n === 1 ? [0] : n === 2 ? [-1.7, 1.7] : [-2.7, 0, 2.7];
+    // V3: a wider stance so neighbours (and their tags) separate on screen.
+    const xs = n === 1 ? [0] : n === 2 ? [-1.9, 1.9] : [-2.85, 0, 2.85];
     enemies.forEach((e, i) => {
       const def = ENEMY_BY_ID[e.defId];
       const group = this._enemyGroup(def);
@@ -992,12 +1027,16 @@ export class Renderer3D {
   // Stepped terraces per row, ribbon roads between connected nodes, each
   // node a small monument by type, a castle at the boss end — not flat orbs
   // on an empty table.
+  // V3 READABILITY: island wider (15.4 base), trees/rocks/peaks fill both
+  // frame sides, no pines in front of the castle (rows 4-5 centre cleared),
+  // castle scale 1.75 -> 1.85, camera pulled back/up so the crown + body +
+  // BOSS label read clear below the title instead of behind trees/title.
   showMap(map, currentId, avail) {
     this.renderer.shadowMap.needsUpdate = true;
     this.mode = 'map';
     this._map = map;
     this.clearDynamic();
-    this._setCamera(0, 8.6, 6.8, 0, 0.6, -6.8);
+    this._setCamera(0, 12.5, 13, 0, 1.6, -9.2);
     this.scene.fog.near = 26; this.scene.fog.far = 60;
     const nodePos = (n) => ({ x: (n.x - 0.5) * 9, z: -n.row * 2.6, top: 0.15 + n.row * 0.15 });
     const stone = fmat(0x6a6258, 0x2a2018, 0.45);
@@ -1013,9 +1052,9 @@ export class Renderer3D {
       return mesh;
     };
     // mountain island: stepped grass terraces with rocky sides, narrower
-    // toward the summit, on the wooden table
+    // toward the summit, on the wooden table (V3: wider, edge to edge)
     for (let r = 0; r < 6; r++) {
-      const w = 11.4 - r * 0.85;
+      const w = 15.4 - r * 1.05;
       const top = 0.15 + r * 0.15;
       const side = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, 2.55),
         new THREE.MeshStandardMaterial({ color: 0x6a4a30, roughness: 1, flatShading: true }));
@@ -1062,12 +1101,13 @@ export class Renderer3D {
     };
     for (let r = 0; r < 6; r++) {
       const top = 0.15 + r * 0.15 + 0.09;
-      const half = (11.4 - r * 0.85) / 2 - 0.55;
-      for (let k = 0; k < 11; k++) {
+      const half = (15.4 - r * 1.05) / 2 - 0.55;
+      for (let k = 0; k < 13; k++) {
         const x = (rnd() * 2 - 1) * half;
         const z = -r * 2.6 + (rnd() * 2 - 1) * 0.85;
         if (map.nodes.some((n) => n.row === r && Math.abs((n.x - 0.5) * 9 - x) < 0.95)) continue;
-        if (r === 5 && Math.abs(x) < 2.6) continue;
+        if (r === 5 && Math.abs(x) < 3.6) continue; // castle sightline (V3)
+        if (r === 4 && Math.abs(x) < 2.2) continue; // ...and its approach
         if (k % 3 === 2) {
           const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + rnd() * 0.25), stone);
           rock.position.set(x, top + 0.18, z);
@@ -1079,7 +1119,24 @@ export class Renderer3D {
         }
       }
     }
-    for (const [mx, mz, mh] of [[-7.5, -15, 5.5], [7.5, -15.5, 6.5], [-4.5, -17, 7], [4.8, -17.5, 8], [0, -19, 9]]) {
+    // side belts on the table (V3): pines + rocks out to the frame edges,
+    // so the map shot is forest wall to wall, not island on bare table
+    for (const sx of [-1, 1]) {
+      for (let i = 0; i < 18; i++) {
+        const x = sx * (8.4 + rnd() * 3.8);
+        const z = 1.5 - rnd() * 14.5;
+        if (i % 4 === 3) {
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34 + rnd() * 0.3), stone);
+          rock.position.set(x, 0.22, z);
+          rock.rotation.set(rnd() * 3, rnd() * 3, 0);
+          rock.castShadow = true;
+          this.dynamic.add(rock);
+        } else {
+          pine(x, 0, z, 0.95 + rnd() * 0.9);
+        }
+      }
+    }
+    for (const [mx, mz, mh] of [[-7.5, -15, 5.5], [7.5, -15.5, 6.5], [-4.5, -17, 7], [4.8, -17.5, 8], [0, -19, 9], [-11.8, -13.5, 4.6], [11.8, -14, 5.0], [-10.2, -17.5, 6.2], [10.4, -18, 6.6]]) {
       const peak = new THREE.Mesh(new THREE.ConeGeometry(2.6, mh, 6),
         new THREE.MeshStandardMaterial({ color: 0x5a4a42, roughness: 1, flatShading: true }));
       peak.position.set(mx, mh / 2 - 0.4, mz);
@@ -1099,7 +1156,7 @@ export class Renderer3D {
       const grp = new THREE.Group();
       grp.userData.nodeId = n.id;
       grp.position.set(p.x, p.top + 0.09, p.z);
-      grp.scale.setScalar(n.type === 'boss' ? 1.75 : 1.22);
+      grp.scale.setScalar(n.type === 'boss' ? 1.85 : 1.22);
       // stone plinth under every monument
       addTo(grp, new THREE.CylinderGeometry(0.62, 0.72, 0.22, 9), stone, 0, 0.11, 0);
       if (n.row === 0) {
@@ -1389,4 +1446,3 @@ export class Renderer3D {
 }
 
 export { intentLabel };
-

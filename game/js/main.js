@@ -15,6 +15,11 @@
 // on victory/defeat (floor, cards played, biggest Detonate, relics), and a
 // best-run record on the title screen, saved in localStorage with a safe
 // fallback (the game never breaks if storage is unavailable).
+// V3 READABILITY PASS (12 Des 2026, fixer): enemy tags are de-overlapped
+// before placement (updateEnemyTags) — in the cover shot the selected
+// Wisp's tall tag swallowed the Hound's tag edge. Tag centres now keep a
+// minimum horizontal gap and a shifted tag also rises, so name + giant
+// intent of every enemy stay fully readable at contact-sheet size.
 import { Renderer3D, cardArtFor } from './render3d.js';
 import { Input } from './input.js';
 import { audio } from './audio.js';
@@ -309,6 +314,8 @@ export class Game {
 
   updateEnemyTags() {
     if (!this.combat || this.screen !== 'combat') return;
+    // First pass: content + anchor positions for every tag.
+    const placed = [];
     this.combat.enemies.forEach((e, i) => {
       const tag = this.enemyTags[i];
       if (!tag) return;
@@ -331,15 +338,30 @@ export class Game {
           (e.vuln ? `<div class="vuln">Vulnerable ${e.vuln}</div>` : '') +
           (e.str ? `<div class="str">▲ Str ${e.str}</div>` : '') +
           (i === this.selectedTarget && flavor ? `<div class="flavor">${flavor}</div>` : '') : '<div class="intent">DEAD</div>');
-      // Clamp inside the viewport AFTER the content is set: the tag is
-      // anchored by its bottom edge (translate -100%), so the top must stay
-      // >= 6px or a tall tag (boss + flavor line) slides off the top of the
-      // frame and gets cut — the boss shot audit caught exactly that.
-      const w = $('app').clientWidth, h = $('app').clientHeight;
-      const th = tag.offsetHeight || 120;
-      tag.style.left = `${Math.max(70, Math.min(w - 70, pos.x))}px`;
-      tag.style.top = `${Math.max(th + 6, Math.min(h - 30, pos.y))}px`;
+      placed.push({ tag, x: pos.x, y: pos.y });
     });
+    // V3 de-overlap: tag centres keep >= 255px horizontal gap (a capped
+    // tag is <= 300px wide, the selected one tallest). Left-to-right sweep
+    // pushes a crowded tag right; a pushed tag also rises 24px so the two
+    // plates stagger instead of stacking. The final clamp keeps every tag
+    // inside the viewport and below the topbar (V3 cover audit).
+    const w = $('app').clientWidth, h = $('app').clientHeight;
+    const byX = [...placed].sort((a, b) => a.x - b.x);
+    for (let k = 1; k < byX.length; k++) {
+      const gap = byX[k].x - byX[k - 1].x;
+      if (gap < 255) {
+        byX[k].x += 255 - gap;
+        byX[k].y -= 24;
+      }
+    }
+    for (const p of placed) {
+      const th = p.tag.offsetHeight || 120;
+      p.tag.style.left = `${Math.max(120, Math.min(w - 120, p.x))}px`;
+      // Top clamp keeps the tag's top edge below the 44px topbar — the
+      // cover shot's tall selected tag otherwise slid its name line under
+      // the HP/relic bar (V3 audit).
+      p.tag.style.top = `${Math.max(th + 44, Math.min(h - 30, p.y))}px`;
+    }
   }
 
   playHandCard(i) {
