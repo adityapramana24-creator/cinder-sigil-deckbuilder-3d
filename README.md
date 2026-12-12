@@ -1,8 +1,8 @@
 # Cinder Sigil 3D — Roguelike Deckbuilder
 
-[![make.fun](https://make.fun/badge/competition/best-roguelike-deckbuilder-game-20261211-1600)](https://make.fun/c/best-roguelike-deckbuilder-game-20261211-1600)
-[![make.fun](https://make.fun/badge/entry/best-roguelike-deckbuilder-game-20261211-1600)](https://make.fun/c/best-roguelike-deckbuilder-game-20261211-1600)
-[![make.fun](https://make.fun/badge/submission/best-roguelike-deckbuilder-game-20261211-1600)](https://make.fun/c/best-roguelike-deckbuilder-game-20261211-1600)
+[![make.fun · best-roguelike-deckbuilder-game-20261211-1600](https://make.fun/badge/best-roguelike-deckbuilder-game-20261211-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261211-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261211-1600)
+[![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261211-1600/adityapramana24-creator/cinder-sigil-deckbuilder-3d/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261211-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261211-1600)
+[![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261211-1600/adityapramana24-creator/cinder-sigil-deckbuilder-3d/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261211-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261211-1600)
 
 A complete, original roguelike deckbuilder rendered in **real 3D** (three.js /
 WebGL, vendored locally — no network): a 3D table, nine characters extruded
